@@ -1,0 +1,1444 @@
+== Download ==
+* Git Repository
+<pre>
+git clone https://github.com/mysql/mysql-connector-cpp.git
+cd mysql-connector
+git checkout 8.0
+</pre>
+== Installation Binary Package ==
+* mysql-connector-c++-1.1.11-macos10.13-x86-64bit.tar.gz
+* prefix path : /usr/local/mysql/connector-c++-1.1
+=== Install Source ===
+* cmake -LA
+* cmake xxxcommandline
+* make
+* sudo make install
+
+== Issues: Examples directory missing ==
+<pre>
+The examples are in the 'examples' directory when you download the Connector/C++ source code, for example in version 1.1.3 available here: http://dev.mysql.com/downloads/connector/cpp/
+
+Choose source code instead of operating system in the dropdown menu.
+</pre>
+== Issues ==
+<pre>
+zizaike-free-wifi:test tonycai$ make
+Scanning dependencies of target driver_test
+[ 25%] Building CXX object CMakeFiles/driver_test.dir/driver_test.o
+/Users/tonycai/Downloads/mysql-connector/mysql-connector-c++-8.0.11-src/jdbc/test/driver_test.cpp:34:10: fatal error: 
+      'driver/mysql_connection.h' file not found
+#include <driver/mysql_connection.h>
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+make[2]: *** [CMakeFiles/driver_test.dir/driver_test.o] Error 1
+make[1]: *** [CMakeFiles/driver_test.dir/all] Error 2
+make: *** [all] Error 2
+zizaike-free-wifi:test tonycai$ pwd
+/Users/tonycai/Downloads/mysql-connector/mysql-connector-c++-8.0.11-src/jdbc/test
+zizaike-free-wifi:test tonycai$ vi driver_test.cpp +34
+zizaike-free-wifi:test tonycai$ pwd
+/Users/tonycai/Downloads/mysql-connector/mysql-connector-c++-8.0.11-src/jdbc/test
+</pre>
+
+== brew install mysql-connector-c++ ==
+* brew install mysql-connector-c++
+<pre>
+zizaike-free-wifi:Cellar tonycai$ brew install mysql-connector-c++
+Updating Homebrew...
+==> Auto-updated Homebrew!
+Updated 2 taps (homebrew/core, caskroom/cask).
+==> New Formulae
+fortio                                         goreleaser                                     kakoune
+==> Updated Formulae
+lua ✔            azure-cli        dscanner         infer            parallel         qt               tor              z3
+activemq         bazel            dspdfviewer      ispc             pdfgrep          skafos           traefik
+agedu            carrot2          fmt              jsonpp           pdnsrec          snakemake        whois
+amqp-cpp         coffeescript     fn               kubeless         percona-toolkit  sonar-scanner    wireshark
+annie            dcd              gdal             mongodb          pilosa           speedtest-cli    wtf
+arangodb         doitlive         googler          mpd              presto           thefuck          yarn
+
+==> Installing dependencies for mysql-connector-c++: mysql
+==> Installing mysql-connector-c++ dependency: mysql
+==> Downloading https://homebrew.bintray.com/bottles/mysql-5.7.22.high_sierra.bottle.tar.gz
+######################################################################## 100.0%
+==> Pouring mysql-5.7.22.high_sierra.bottle.tar.gz
+==> Caveats
+We've installed your MySQL database without a root password. To secure it run:
+    mysql_secure_installation
+
+MySQL is configured to only allow connections from localhost by default
+
+To connect run:
+    mysql -uroot
+
+To have launchd start mysql now and restart at login:
+  brew services start mysql
+Or, if you don't want/need a background service you can just run:
+  mysql.server start
+==> Summary
+🍺  /usr/local/Cellar/mysql/5.7.22: 317 files, 234.2MB
+==> Installing mysql-connector-c++
+==> Downloading https://homebrew.bintray.com/bottles/mysql-connector-c++-1.1.9_1.high_sierra.bottle.tar.gz
+######################################################################## 100.0%
+==> Pouring mysql-connector-c++-1.1.9_1.high_sierra.bottle.tar.gz
+🍺  /usr/local/Cellar/mysql-connector-c++/1.1.9_1: 28 files, 1.9MB
+zizaike-free-wifi:Cellar tonycai$ cd /usr/local/Cellar/mysql-connector-c++/1.1.9_1
+</pre>
+== Examples Location ==
+* cd /Users/tonycai/Downloads/mysql-connector/mysql-connector-c++-1.1.11/examples
+
+== Compile cpp ==
+<pre>
+shell> g++ -o framework
+  -I/usr/local/include -I/usr/local/include/cppconn
+  framework.cpp -lmysqlcppconn
+</pre>
+== Compile Shell ==
+<pre>
+#!/bin/bash
+g++ -o connect \
+  -I/usr/local/mysql/connector-c++-1.1/include/cppconn \
+  -I/Users/tonycai/workspace/mysql_install/mysql-connector-c++-1.1.11/ \
+  -L/usr/local/mysql/connector-c++-1.1/lib \
+  connect.cpp -lmysqlcppconn
+
+# on Mac
+</pre>
+
+== otool -L connect ==
+<pre>
+$ otool -L connect
+connect:
+	libmysqlcppconn.7.1.1.11.dylib (compatibility version 7.0.0, current version 7.1.1)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 400.9.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1252.50.4)
+</pre>
+
+== install_name_tool ==
+* alike
+ install_name_tool -change <old_path> <new_path> <executable>
+<pre>
+#!/bin/bash
+
+install_name_tool -change libmysqlcppconn.7.1.1.11.dylib /usr/local/mysql/connector-c++-1.1/lib/libmysqlcppconn.7.1.1.11.dylib ./connect
+
+sudo install_name_tool -change libssl.1.0.0.dylib /usr/local/mysql/connector-c++-1.1/lib/libssl.1.0.0.dylib /usr/local/mysql/connector-c++-1.1/lib/libmysqlcppconn.7.1.1.11.dylib
+sudo install_name_tool -change libcrypto.1.0.0.dylib /usr/local/mysql/connector-c++-1.1/lib/libcrypto.1.0.0.dylib /usr/local/mysql/connector-c++-1.1/lib/libmysqlcppconn.7.1.1.11.dylib
+</pre>
+
+== Libtool ==
+
+== ldd ./connect on ubuntu ==
+<pre>
+$ ldd ./connect
+	linux-vdso.so.1 =>  (0x00007ffef4af1000)
+	libmysqlcppconn.so.7 => /usr/local/mysql/connector-c++-8.0/jdbc/lib/libmysqlcppconn.so.7 (0x00007f04910b2000)
+	libstdc++.so.6 => /usr/lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f0490d30000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f0490b1a000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f0490750000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007f0490533000)
+	libssl.so.1.0.0 => /lib/x86_64-linux-gnu/libssl.so.1.0.0 (0x00007f04902ca000)
+	libcrypto.so.1.0.0 => /lib/x86_64-linux-gnu/libcrypto.so.1.0.0 (0x00007f048fe86000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007f048fc82000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f048f979000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f049193f000)
+</pre>
+* alternative
+ objdump -p ./connect
+
+== Clang Environment ==
+zizaike-free-wifi:examples tonycai$ cat ~/.bash_profile 
+<pre>
+export PATH="/usr/local/mysql/bin:$PATH"
+export DYLD_LIBRARY_PATH="$DYLD_LIBRARY_PATH:/usr/local/mysql/lib"
+export DYLD_LIBRARY_PATH="$DYLD_LIBRARY_PATH:/usr/local/mysql/connector-c++-1.1/lib"
+</pre>
+== Examples/connect.cpp ==
+$ ./connect 
+<pre>
+
+1..1
+# Connector/C++ connect basic usage example..
+#
+#	 Test table created
+#	 Test table populated
+#	 Running 'SELECT id, label FROM test ORDER BY id ASC'
+#		 Number of rows	res->rowsCount() = 4
+#		 Fetching row 0	id = 1, label = ''
+#		 Fetching row 1	id = 2, label = 'a'
+#		 Fetching row 2	id = 3, label = 'b'
+#		 Fetching row 3	id = 4, label = 'c'
+#	 Fetching 'SELECT id FROM test ORDER BY id DESC' using type conversion
+#		 Fetching row 0#	 id (int) = 4#	 id (boolean) = true#	 id (long) = 4
+#		 Fetching row 1#	 id (int) = 3#	 id (boolean) = true#	 id (long) = 3
+#		 Fetching row 2#	 id (int) = 2#	 id (boolean) = true#	 id (long) = 2
+#		 Fetching row 3#	 id (int) = 1#	 id (boolean) = true#	 id (long) = 1
+#	 UPDATE indicates 1 affected rows
+#		 Expecting id = 100, label = 'y' and got id = 100, label = 'y'
+#
+#	 Demo of connection URL syntax
+#		 unix://path_to_mysql_socket.sock caused expected exception
+#		 Can't connect to local MySQL server through socket 'path_to_mysql_socket.sock' (2) (MySQL error code: 2002, SQLState: HY000 )
+#		 tcp://hostname_or_ip[:port] caused expected exception
+#		 Unknown MySQL server host 'hostname_or_ip[' (0) (MySQL error code: 2005, SQLState: HY000 )
+#		 tcp://hostname_or_ip[:port] caused expected exception
+#		 Unknown MySQL server host 'hostname_or_ip[' (0) (MySQL error code: 2005, SQLState: HY000 )
+# done!
+ok 1 - examples/connect.php
+</pre>
+
+== MySQL Installation ==
+* cd /Users/tonycai/Downloads/mysql-connector/mysql-5.7.22
+* cmake . -DWITH_BOOST=./boost/boost_1_59_0
+* make
+* sudo make install
+<pre>
+zizaike-free-wifi:mysql-5.7.22 tonycai$ sudo make install
+Password:
+[  0%] Built target INFO_SRC
+[  0%] Built target INFO_BIN
+[  0%] Built target zlib
+[  1%] Built target yassl
+[  2%] Built target taocrypt
+[  4%] Built target edit
+[  6%] Built target strings
+[  6%] Built target gen_dtrace_header
+[ 11%] Built target mysys
+[ 11%] Built target dbug
+[ 11%] Built target vio
+[ 11%] Built target regex
+[ 11%] Built target re
+[ 12%] Built target base64_test
+[ 12%] Built target queues
+[ 12%] Built target thr_lock
+[ 12%] Built target mysys_ssl
+[ 12%] Built target comp_err
+[ 12%] Built target GenError
+[ 13%] Built target clientlib
+[ 13%] Built target libmysql
+[ 14%] Built target libmysql_api_test
+[ 15%] Built target mysqlclient
+[ 15%] Built target authentication_ldap_sasl_client
+[ 15%] Built target binlogevents_static
+[ 16%] Built target binlogstandalone_static
+[ 16%] Built target binlogstandalone_shared
+[ 16%] Built target archive_embedded
+[ 16%] Built target archive
+[ 16%] Built target blackhole_embedded
+[ 16%] Built target blackhole
+[ 16%] Built target csv_embedded
+[ 17%] Built target csv
+[ 18%] Built target mysqlservices
+[ 18%] Built target lz4_lib
+[ 24%] Built target innobase
+[ 27%] Built target myisam
+[ 28%] Built target myisammrg
+[ 28%] Built target partition
+[ 34%] Built target perfschema
+[ 35%] Built target slave
+[ 35%] Built target gen_lex_hash
+[ 35%] Built target GenServerSource
+[ 35%] Built target gen_lex_token
+[ 35%] Built target GenDigestServerSource
+[ 35%] Built target comp_sql
+[ 35%] Built target GenBootstrapPriv
+[ 36%] Built target GenSysSchema
+[ 36%] Built target federated
+[ 38%] Built target heap
+[ 39%] Built target ngram_parser
+[ 50%] Built target sql
+[ 50%] Built target rpl
+[ 51%] Built target binlog
+[ 51%] Built target master
+[ 51%] Built target mysqld
+[ 51%] Built target example
+[ 52%] Built target federated_embedded
+[ 53%] Built target heap_embedded
+[ 53%] Built target hp_test1
+[ 53%] Built target hp_test2
+[ 56%] Built target myisam_embedded
+[ 56%] Built target myisampack
+[ 56%] Built target myisamlog
+[ 56%] Built target myisamchk
+[ 56%] Built target myisam_ftdump
+[ 57%] Built target myisammrg_embedded
+[ 57%] Built target partition_embedded
+[ 57%] Built target mytap
+[ 57%] Built target pfs_server_stubs
+[ 57%] Built target pfs_misc-t
+[ 57%] Built target pfs_instr-oom-t
+[ 57%] Built target pfs_host-oom-t
+[ 57%] Built target pfs-t
+[ 57%] Built target pfs_noop-t
+[ 57%] Built target pfs_user-oom-t
+[ 57%] Built target pfs_account-oom-t
+[ 57%] Built target pfs_instr_class-oom-t
+[ 57%] Built target pfs_instr-t
+[ 58%] Built target pfs_instr_class-t
+[ 58%] Built target pfs_connect_attr-t
+[ 58%] Built target audit_null
+[ 58%] Built target test_security_context
+[ 58%] Built target qa_auth_client
+[ 58%] Built target auth_test_plugin
+[ 58%] Built target qa_auth_server
+[ 59%] Built target qa_auth_interface
+[ 59%] Built target mysql_no_login
+[ 59%] Built target auth
+[ 59%] Built target connection_control
+[ 59%] Built target daemon_example
+[ 59%] Built target ftexample
+[ 59%] Built target keyring_file
+[ 59%] Built target validate_password
+[ 59%] Built target replication_observers_example
+[ 59%] Built target rewrite_example
+[ 59%] Built target rewriter
+[ 60%] Built target semisync_slave
+[ 60%] Built target semisync_master
+[ 60%] Built target test_sql_cmds_1
+[ 60%] Built target test_x_sessions_deinit
+[ 60%] Built target test_sql_errors
+[ 60%] Built target test_sql_lock
+[ 60%] Built target test_session_in_thd
+[ 60%] Built target test_sql_commit
+[ 60%] Built target test_sql_views_triggers
+[ 60%] Built target test_sql_sqlmode
+[ 60%] Built target test_sql_stored_procedures_functions
+[ 60%] Built target test_sql_2_sessions
+[ 61%] Built target test_sql_processlist
+[ 61%] Built target test_sql_all_col_types
+[ 61%] Built target test_x_sessions_init
+[ 61%] Built target test_session_info
+[ 62%] Built target test_session_detach
+[ 62%] Built target test_sql_replication
+[ 62%] Built target test_sql_complex
+[ 62%] Built target test_sql_shutdown
+[ 62%] Built target test_services_thread
+[ 62%] Built target test_services
+[ 62%] Built target test_framework
+[ 62%] Built target test_udf_services
+[ 62%] Built target version_token
+[ 63%] Built target gr_unit_test_resource
+[ 67%] Built target group_replication
+[ 67%] Built target keyring_udf
+[ 67%] Built target GenLiteProtos
+[ 67%] Built target event
+[ 69%] Built target protoclib
+[ 71%] Built target protobuf
+[ 71%] Built target protoc
+[ 71%] Built target protobuf-lite
+[ 76%] Built target mysqlx
+[ 77%] Built target mysqlxtest
+[ 77%] Built target no_plan-t
+[ 77%] Built target skip_all-t
+[ 77%] Built target simple-t
+[ 78%] Built target todo-t
+[ 78%] Built target skip-t
+[ 78%] Built target basic-t
+[ 78%] Built target lz4_decompress
+[ 79%] Built target innochecksum
+[ 79%] Built target replace
+[ 79%] Built target resolve_stack_dump
+[ 80%] Built target zlib_decompress
+[ 81%] Built target resolveip
+[ 81%] Built target perror
+[ 81%] Built target my_print_defaults
+[ 82%] Built target client_base
+[ 82%] Built target GenFixPrivs
+[ 82%] Built target mysqlcheck_core
+[ 82%] Built target mysql_upgrade
+[ 82%] Built target mysql_install_db
+[ 82%] Built target mysql_config_editor
+[ 82%] Built target mysql_ssl_rsa_setup
+[ 83%] Built target mysql_secure_installation
+[ 83%] Built target mysqldump
+[ 83%] Built target mysqlslap
+[ 83%] Built target mysqladmin
+[ 83%] Built target mysqlbinlog
+[ 83%] Built target mysql_plugin
+[ 83%] Built target mysqlimport
+[ 84%] Built target mysql
+[ 84%] Built target mysqlshow
+[ 84%] Built target mysqlcheck
+[ 84%] Built target mysqltest
+[ 88%] Built target mysqlpump_lib
+[ 88%] Built target boost_lib
+[ 88%] Built target mysqlpump
+[ 88%] Built target bug25714
+[ 88%] Built target mysql_client_test
+[ 88%] Built target locking_service
+[ 88%] Built target udf_example
+[ 88%] Built target mysql_tzinfo_to_sql
+[ 89%] Built target sqlgunitlib
+[ 89%] Built target GenYaccEmbeddedSource
+[100%] Built target sql_embedded
+[100%] Built target mysqlserver
+[100%] Built target mysqltest_embedded
+[100%] Built target mysql_client_test_embedded
+[100%] Built target mysql_embedded
+[100%] Built target my_safe_process
+Install the project...
+-- Install configuration: "RelWithDebInfo"
+-- Installing: /usr/local/mysql/./COPYING
+-- Installing: /usr/local/mysql/./README
+-- Installing: /usr/local/mysql/docs/INFO_SRC
+-- Installing: /usr/local/mysql/docs/INFO_BIN
+-- Up-to-date: /usr/local/mysql/docs
+-- Installing: /usr/local/mysql/docs/ChangeLog
+-- Up-to-date: /usr/local/mysql/docs/INFO_SRC
+-- Up-to-date: /usr/local/mysql/docs/INFO_BIN
+-- Installing: /usr/local/mysql/include/binary_log_types.h
+-- Installing: /usr/local/mysql/include/mysql.h
+-- Installing: /usr/local/mysql/include/mysql_com.h
+-- Installing: /usr/local/mysql/include/my_command.h
+-- Installing: /usr/local/mysql/include/mysql_time.h
+-- Installing: /usr/local/mysql/include/my_list.h
+-- Installing: /usr/local/mysql/include/my_alloc.h
+-- Installing: /usr/local/mysql/include/typelib.h
+-- Installing: /usr/local/mysql/include/plugin.h
+-- Installing: /usr/local/mysql/include/plugin_audit.h
+-- Installing: /usr/local/mysql/include/plugin_ftparser.h
+-- Installing: /usr/local/mysql/include/plugin_validate_password.h
+-- Installing: /usr/local/mysql/include/plugin_keyring.h
+-- Installing: /usr/local/mysql/include/plugin_group_replication.h
+-- Installing: /usr/local/mysql/include/my_dbug.h
+-- Installing: /usr/local/mysql/include/m_string.h
+-- Installing: /usr/local/mysql/include/my_sys.h
+-- Installing: /usr/local/mysql/include/my_xml.h
+-- Installing: /usr/local/mysql/include/mysql_embed.h
+-- Installing: /usr/local/mysql/include/my_thread.h
+-- Installing: /usr/local/mysql/include/my_thread_local.h
+-- Installing: /usr/local/mysql/include/decimal.h
+-- Installing: /usr/local/mysql/include/errmsg.h
+-- Installing: /usr/local/mysql/include/my_global.h
+-- Installing: /usr/local/mysql/include/my_getopt.h
+-- Installing: /usr/local/mysql/include/sslopt-longopts.h
+-- Installing: /usr/local/mysql/include/my_dir.h
+-- Installing: /usr/local/mysql/include/sslopt-vars.h
+-- Installing: /usr/local/mysql/include/sslopt-case.h
+-- Installing: /usr/local/mysql/include/sql_common.h
+-- Installing: /usr/local/mysql/include/keycache.h
+-- Installing: /usr/local/mysql/include/m_ctype.h
+-- Installing: /usr/local/mysql/include/my_compiler.h
+-- Installing: /usr/local/mysql/include/mysql_com_server.h
+-- Installing: /usr/local/mysql/include/my_byteorder.h
+-- Installing: /usr/local/mysql/include/byte_order_generic.h
+-- Installing: /usr/local/mysql/include/byte_order_generic_x86.h
+-- Installing: /usr/local/mysql/include/little_endian.h
+-- Installing: /usr/local/mysql/include/big_endian.h
+-- Installing: /usr/local/mysql/include/thr_cond.h
+-- Installing: /usr/local/mysql/include/thr_mutex.h
+-- Installing: /usr/local/mysql/include/thr_rwlock.h
+-- Installing: /usr/local/mysql/include/mysql_version.h
+-- Installing: /usr/local/mysql/include/my_config.h
+-- Installing: /usr/local/mysql/include/mysqld_ername.h
+-- Installing: /usr/local/mysql/include/mysqld_error.h
+-- Installing: /usr/local/mysql/include/sql_state.h
+-- Installing: /usr/local/mysql/include/mysql
+-- Installing: /usr/local/mysql/include/mysql/service_mysql_keyring.h
+-- Installing: /usr/local/mysql/include/mysql/plugin_auth.h.pp
+-- Installing: /usr/local/mysql/include/mysql/com_data.h
+-- Installing: /usr/local/mysql/include/mysql/mysql_lex_string.h
+-- Installing: /usr/local/mysql/include/mysql/plugin.h
+-- Installing: /usr/local/mysql/include/mysql/service_rpl_transaction_write_set.h
+-- Installing: /usr/local/mysql/include/mysql/service_mysql_alloc.h
+-- Installing: /usr/local/mysql/include/mysql/plugin_group_replication.h
+-- Installing: /usr/local/mysql/include/mysql/services.h.pp
+-- Installing: /usr/local/mysql/include/mysql/service_ssl_wrapper.h
+-- Installing: /usr/local/mysql/include/mysql/service_thd_wait.h
+-- Installing: /usr/local/mysql/include/mysql/plugin_auth_common.h
+-- Installing: /usr/local/mysql/include/mysql/plugin_ftparser.h
+-- Installing: /usr/local/mysql/include/mysql/plugin_trace.h
+-- Installing: /usr/local/mysql/include/mysql/plugin_auth.h
+-- Installing: /usr/local/mysql/include/mysql/thread_type.h
+-- Installing: /usr/local/mysql/include/mysql/services.h
+-- Installing: /usr/local/mysql/include/mysql/get_password.h
+-- Installing: /usr/local/mysql/include/mysql/service_command.h
+-- Installing: /usr/local/mysql/include/mysql/plugin_keyring.h
+-- Installing: /usr/local/mysql/include/mysql/plugin_audit.h.pp
+-- Installing: /usr/local/mysql/include/mysql/plugin_ftparser.h.pp
+-- Installing: /usr/local/mysql/include/mysql/service_my_snprintf.h
+-- Installing: /usr/local/mysql/include/mysql/service_rpl_transaction_ctx.h
+-- Installing: /usr/local/mysql/include/mysql/thread_pool_priv.h
+-- Installing: /usr/local/mysql/include/mysql/client_plugin.h.pp
+-- Installing: /usr/local/mysql/include/mysql/client_plugin.h
+-- Installing: /usr/local/mysql/include/mysql/service_my_plugin_log.h
+-- Installing: /usr/local/mysql/include/mysql/service_rules_table.h
+-- Installing: /usr/local/mysql/include/mysql/plugin_validate_password.h
+-- Installing: /usr/local/mysql/include/mysql/plugin_audit.h
+-- Installing: /usr/local/mysql/include/mysql/service_parser.h
+-- Installing: /usr/local/mysql/include/mysql/service_srv_session_info.h
+-- Installing: /usr/local/mysql/include/mysql/service_thread_scheduler.h
+-- Installing: /usr/local/mysql/include/mysql/psi
+-- Installing: /usr/local/mysql/include/mysql/psi/mysql_ps.h
+-- Installing: /usr/local/mysql/include/mysql/psi/mysql_transaction.h
+-- Installing: /usr/local/mysql/include/mysql/psi/mysql_file.h
+-- Installing: /usr/local/mysql/include/mysql/psi/mysql_idle.h
+-- Installing: /usr/local/mysql/include/mysql/psi/psi.h
+-- Installing: /usr/local/mysql/include/mysql/psi/mysql_stage.h
+-- Installing: /usr/local/mysql/include/mysql/psi/mysql_table.h
+-- Installing: /usr/local/mysql/include/mysql/psi/psi_memory.h
+-- Installing: /usr/local/mysql/include/mysql/psi/psi_base.h
+-- Installing: /usr/local/mysql/include/mysql/psi/mysql_socket.h
+-- Installing: /usr/local/mysql/include/mysql/psi/mysql_sp.h
+-- Installing: /usr/local/mysql/include/mysql/psi/mysql_statement.h
+-- Installing: /usr/local/mysql/include/mysql/psi/mysql_thread.h
+-- Installing: /usr/local/mysql/include/mysql/psi/mysql_memory.h
+-- Installing: /usr/local/mysql/include/mysql/psi/mysql_mdl.h
+-- Installing: /usr/local/mysql/include/mysql/service_mysql_string.h
+-- Installing: /usr/local/mysql/include/mysql/innodb_priv.h
+-- Installing: /usr/local/mysql/include/mysql/service_security_context.h
+-- Installing: /usr/local/mysql/include/mysql/group_replication_priv.h
+-- Installing: /usr/local/mysql/include/mysql/client_authentication.h
+-- Installing: /usr/local/mysql/include/mysql/service_mysql_password_policy.h
+-- Installing: /usr/local/mysql/include/mysql/service_srv_session.h
+-- Installing: /usr/local/mysql/include/mysql/plugin_keyring.h.pp
+-- Installing: /usr/local/mysql/include/mysql/service_thd_alloc.h
+-- Installing: /usr/local/mysql/include/mysql/service_thd_engine_lock.h
+-- Installing: /usr/local/mysql/include/mysql/service_locking.h
+-- Installing: /usr/local/mysql/lib/libmysqlclient.a
+/Library/Developer/CommandLineTools/usr/bin/ranlib: file: /usr/local/mysql/lib/libmysqlclient.a(longlong2str.c.o) has no symbols
+/Library/Developer/CommandLineTools/usr/bin/ranlib: file: /usr/local/mysql/lib/libmysqlclient.a(thr_cond.c.o) has no symbols
+/Library/Developer/CommandLineTools/usr/bin/ranlib: file: /usr/local/mysql/lib/libmysqlclient.a(thr_mutex.c.o) has no symbols
+-- Installing: /usr/local/mysql/lib/libmysqlclient.20.dylib
+-- Installing: /usr/local/mysql/lib/libmysqlclient.dylib
+-- Installing: /usr/local/mysql/lib/plugin/authentication_ldap_sasl_client.so
+-- Installing: /usr/local/mysql/lib/plugin/ha_example.so
+-- Installing: /usr/local/mysql/bin/myisam_ftdump
+-- Installing: /usr/local/mysql/bin/myisamchk
+-- Installing: /usr/local/mysql/bin/myisamlog
+-- Installing: /usr/local/mysql/bin/myisampack
+-- Installing: /usr/local/mysql/lib/plugin/adt_null.so
+-- Installing: /usr/local/mysql/lib/plugin/test_security_context.so
+-- Installing: /usr/local/mysql/lib/plugin/auth.so
+-- Installing: /usr/local/mysql/lib/plugin/auth_test_plugin.so
+-- Installing: /usr/local/mysql/lib/plugin/qa_auth_interface.so
+-- Installing: /usr/local/mysql/lib/plugin/qa_auth_server.so
+-- Installing: /usr/local/mysql/lib/plugin/qa_auth_client.so
+-- Installing: /usr/local/mysql/lib/plugin/mysql_no_login.so
+-- Installing: /usr/local/mysql/lib/plugin/connection_control.so
+-- Installing: /usr/local/mysql/lib/plugin/libdaemon_example.so
+-- Installing: /usr/local/mysql/lib/plugin/daemon_example.ini
+-- Installing: /usr/local/mysql/lib/plugin/mypluglib.so
+-- Installing: /usr/local/mysql/share/innodb_memcached_config.sql
+-- Installing: /usr/local/mysql/lib/plugin/keyring_file.so
+-- Installing: /usr/local/mysql/lib/plugin/validate_password.so
+-- Installing: /usr/local/mysql/lib/plugin/replication_observers_example_plugin.so
+-- Installing: /usr/local/mysql/lib/plugin/rewrite_example.so
+-- Installing: /usr/local/mysql/lib/plugin/rewriter.so
+-- Installing: /usr/local/mysql/share/install_rewriter.sql
+-- Installing: /usr/local/mysql/share/uninstall_rewriter.sql
+-- Installing: /usr/local/mysql/lib/plugin/semisync_master.so
+-- Installing: /usr/local/mysql/lib/plugin/semisync_slave.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_session_in_thd.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_x_sessions_init.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_x_sessions_deinit.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_session_detach.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_session_info.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_sql_complex.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_sql_all_col_types.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_sql_2_sessions.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_sql_cmds_1.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_sql_processlist.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_sql_shutdown.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_sql_stored_procedures_functions.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_sql_views_triggers.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_sql_commit.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_sql_lock.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_sql_sqlmode.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_sql_replication.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_sql_errors.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_framework.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_services.so
+-- Installing: /usr/local/mysql/lib/plugin/libtest_services_threaded.so
+-- Installing: /usr/local/mysql/lib/plugin/test_udf_services.so
+-- Installing: /usr/local/mysql/lib/plugin/version_token.so
+-- Installing: /usr/local/mysql/lib/plugin/group_replication.so
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/my.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/rpl_1slave_base.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_completion_mode.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_unique_key_table_requirements.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_parallel_stop_dml.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_prerequisite_variables.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_read_write_auto_setting.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_binlog_replay_to_group.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ip_whitelist_options-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_reset_slave_channel-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_columns_partition_tables.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_group_without_boot_node.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_applier_slave_commands.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_certifier_garbage_collection.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_stop_async_on_stop_gr-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_stop_gr_during_dml_01.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_no_more_donors.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_concurrent_uninstall_stop.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_row_implicit_commit_binlog.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_async_before_gr_secondary.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_inject_pipeline_error_remote_gtid.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_super_read_only_version_module.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_purged_donor_failover.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_compatibility_rules.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_applier_thread_failure_detection.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_and_leader_election.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_poll_spin_loops.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_multiple_groups_with_same_name.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_sql_service_failure.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_gtid_next_conflict.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_no_user_start_failure.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_force_error_on_before_commit_listener.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_delayed_view_change_write_to_binary_log-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crash_safe_master-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_high_prio_rollback.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_no_donors.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_concurrent_events_insert_with_select.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_network_partition_handling.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_command_line_recovery_ssl_validation-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_stop_gr_during_dml_02.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_server_uuid_matches_group_name_bootstrap.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_parallel_applier_sequential_indexes.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_transaction_compatibility_basics-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_set_variable_in_read_only.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_parallel_update.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_reset_master_before_provisioning.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_fails_to_detect_thread_stop.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_variables_default_values.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_parallel_applier_sequential_indexes.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/suite.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_donor_failover.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_addmember_insert_on_donor.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_partial_trx_in_applier_relay_log.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_without_perfschema.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_slow_member_garbage_collection.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_command_line_recovery_ssl_validation.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_partial_trx_in_applier_relay_log.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_replication_auto_with_ssl_recovery-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_parallel_insert.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_uninstall_while_disabled.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_member_off_status_check.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_startup_verifications_not_gtid.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_stop.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_purged_donor_failover.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_runtime_verifications.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_large_view_change_event_size.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_startup_verifications_not_table_repositories.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_user_admin.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_replicate_group_to_server.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_list_partition_tables.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_stop_gr_during_dml_02.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema_connect_status.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_server_uuid_matches_group_name_bootstrap-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_gtid_next_conflict-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_gtid_assignment_blocks_gaps_in_the_beginning-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_skip_performance_schema_dml.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_serializable_isolation.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_mysqlbinlog.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_member_expel_during_shutdown.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_slave_max_allowed_packet_dependency.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_show_global_and_session_variables.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_startup_verifications_not_table_repositories.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_rejoin_bootstrap.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_replication_auto-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema_group_members-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_single_server.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_last_conflict_free_transaction.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_autostart_on_install.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_wait_for_executed_gtid_set_no_timeout.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_received_sets_compatibility_member_rejected.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_completion_mode_live_switch.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_group_members_change.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_delayed_view_change_write_local_commit.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_startup_verifications_not_log_slave_updates-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_skip_gtid_remote_server.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_show_slave_hosts.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_completion_mode_option.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_startup_verifications_not_log_slave_updates.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_psi_keys.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_compression_options-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_uninstall_while_network_blocked.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_hash_partition_tables.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_rejoin_no_bootstrap.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_reconnection_options.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_parallel_applier_indexes.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_readmode_on_autostart-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_change_master_hidden.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_parallel_applier_indexes.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_range_partition_tables.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_majority_loss_2.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ssl_mode_basic.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_reconnection_options.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_and_leader_election_on_error.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_no_donors.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_and_leader_election_on_error.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_replicate_group_to_server.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_restart.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_mixed_configuration.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crud_basic.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crash_recovery_server.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_reset_slave_channel-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_disjoint_gtids_join_option_deprecation.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_primary_key_conflict_xa.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ssl.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_async_after_gr_primary.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema_group_member_stats.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_xa.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_replicate_group_to_group.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_unique_key_conflict.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_filters.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_multiple_groups_in_group_seeds.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_replication_auto.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_replicate_server_to_group.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_and_leader_election.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_force_member_expel.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ssl_mode_verify_identity_error-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_multi_level_foreign_key.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ddl_no_autocommit.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_slave_commands.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_binlog_checksum_failure.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_flush_logs.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_stop_behaviour.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_large_view_change_event_size.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_random_view_id_generator.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_majority_loss_5_to_2.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_basic_crud_on_doc.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_key_rotation.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_without_perfschema.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_replicate_group_to_server_parallel_applier_db.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_group_members_change.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_parallel_applier_indexes_commit_order.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_stable_set_on_view_change.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_majority_loss_5_to_2.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema_parallel_applier.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_group_gtid_initialize_error-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_communication_configuration.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_change_master_hidden_ps_protocol.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_server_failover_while_dml_on_other.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_server_failover_while_dml_on_other.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_inject_join_error.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_slave_max_allowed_packet_dependency.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_foreign_checks_disabled.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_collations_key_conflict.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crash_donor_server.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_write_set_extraction_algorithm.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_autoincrement_parallel_insert.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_server_uuid_matches_group_name-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_on_boot-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_binlog_replay_to_group.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_super_read_only_version_module.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_set_gtid_next_rollback_on_certification.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_group_gtid_initialize_error.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_compression_options-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_server_uuid_matches_group_name.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_operation_ignore_super_read_only.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_view_changes.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_gno_exhausted.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_set_gtid_mode.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_full_group_shutdown.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_relay_log_recovery.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ssl_options2-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_ssl_and_ssl_mode.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_filters.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema_parallel_applier-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_DML_error.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_reset_master-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_xplugin_global_variables.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_addmember_insert_on_nondonor.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_pipeline_applier_error.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema_connect_status-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_savepoint_crash_on_release.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_connect_during_delayed_start.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crud_basic.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_multiple_version_members.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema_group_members_number.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_delayed_view_change_write_local_commit.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_high_prio_trx.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_relay_log_name_change.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_multiple_groups_with_same_name.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_stop_with_gtid_gaps.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_transaction_limit_option.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_onboot_fail_restore_read_mode.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_heartbeat-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_stop_when_unreachable.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_lock_tables_unblock.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_donor_retry.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_majority_loss_5_to_2_recovery.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_blob.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_stop_with_gtid_gaps_applier.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_onboot_fail_restore_read_mode-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_view_change_order.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_gtid_assignment_blocks_near_gno_exhaustion.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_lower_version_member.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_async_after_gr_secondary.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema_group_members_number.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_skip_gtid_multiple_servers.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_show_slave_status_for_channel_recovery.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_startup_verifications_not_binlog-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_xplugin_basic_dml.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_applier_thread_error_detection.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_read_committed_isolation.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_inject_pipeline_error_local_gtid.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_applier_initialization.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_stop_slave_channel.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_delayed_view_change_write_local_commit_donor_crash.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_change_master_hidden-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ssl_mode_verify_identity_error.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_addmember_during_dml.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_ssl_variables.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_plugin_reinstall_with_start_on_boot-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_flush_applier_channel.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_view_change_event_wait_break.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ssl_mode-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_startup_verifications_not_binlog-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_replication_auto_with_ssl_recovery.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_reset_master.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_addmember_during_dml.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_multiple_groups_in_group_seeds.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_write_set_extraction_algorithm-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_channel-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_member_host_port.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ssl_mode-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_gtid_assignment_block_size-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ssl_options2.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_double_view_update.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_multi_primary_key_conflict.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_conflict_detection.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_async_gr_start_on_boot.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_ro.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_change_master_hidden_ps_protocol-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_provisioning_mysqldump_backup.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_generated_column.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_gtid_assignment_blocks_gaps_in_the_beginning.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_server_uuid_matches_group_name_non_bootstrap-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ssl_mode.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crash_donor_server_continuously.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_received_sets_compatibility_member_accepted.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_disjoint_gtids_join_option_deprecation-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_stop_recovery.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_auto_increment_start_stop_parallel.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_change_master.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_set_gtid_next.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_startup_verifications_not_binlog.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_majority_loss_1.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_replication_auto_with_super_read_only.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_000400_000500_incompatible-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_check_count_tx_remote_applier_queue.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_applier_early_failure.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_majority_loss_5_to_2_recovery.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_flow_control_options.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_user_password_nonexistent.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_autostart_on_install-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_read_uncommitted_isolation.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_executed_sets_compatibility.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/group_replication.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_provisioning_logical_backup.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_uninstall_while_disabled-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crash_safe_master.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_fails_to_detect_thread_stop.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_certifier_message_same_member-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_nullable_unique_key_conflict.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_lower_case_table_names-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_multi_unique_key_conflict.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_set_super_read_only_before_leave_group.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_flush_logs-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_delayed_view_change_write_to_binary_log.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_majority_loss_2.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_group_name_validation_on_boot.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_double_change.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_capture.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_startup_verifications.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_replicate_group_to_group.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_max_group_size.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_server_id_0.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_donor_retry-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_skip_wait_for_view_modification.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_conflicting_data_failure.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_channel.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_network_partition_handling.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ssl_options-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_table_without_primary_key.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_reset_slave_channel.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_startup_verifications_not_gtid-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_stop_async_on_stop_gr.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema_connect_status-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_force_peer_addresses_option.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_with_foreign_key_cascade.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_network_partition_handling_after_restore.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_local_applier_error.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_and_leader_election_weight.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ssl_options.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_conflict_detection.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_core_replication_commands.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_member_expel_during_shutdown.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_fail_restore_read_mode.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_savepoint_crash.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_view_changes.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_abort_query_on_plugin_error.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_user.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_group_name_validation_on_boot-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_force_peer_addresses_option_parallel.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_received_sets_compatibility.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_restart-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_uninstall_install_plugin.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_core_replication_commands.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_auto_increment_start_stop_parallel.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_parallel_update_same_server.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_foreign_key_on_referenced_unique_key_conflict.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_lower_case_table_names.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_hash_partition_tables.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_server_uuid_matches_other_server_uuid.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_async_before_gr_secondary.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_huge_write_set.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_completion_mode_failure.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_provisioning_logical_backup.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_ssl_and_ssl_mode-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_stop_stress.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_majority_loss_1.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_lower_case_table_names-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_double_change.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_replicate_server_to_group_conflict.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_auto_increment_increment.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_and_leader_election_weight.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_stop_procedure_hang.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_savepoint.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_stop_stress.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_async_after_gr_primary.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_parallel_inserts_same_server.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_member_on_status_check.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_repeatable_read_isolation.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_mysqlbinlog.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_variables_mysqladmin.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_ssl_and_ssl_mode-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ip_whitelist_options.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_compression_options.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_force_peer_addresses_3_to_2.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_delayed_view_change_write_local_commit_donor_crash.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ip_whitelist_options-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_var_checks.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_connection_options.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_async_after_gr_secondary.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_full_group_shutdown.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_gtid_assignment_blocks_gaps_in_the_beginning-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_columns_partition_tables.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_applier_received_set.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crash_server_id.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_on_boot.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_donor_failover.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_read_write_auto_setting.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_server_failover_while_dml.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema_parallel_applier-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_logged_view_change_events.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_foreign_key_on_unique_key.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_stop_parallel_applier_database.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_force_member_expel.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_parallel_applier_indexes_commit_order.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_replication_auto_write_protection.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_savepoint_crash_on_rollback.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_transaction_limit.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_pipeline_certification_error.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_prepared_statements.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_xplugin_basic_dml.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_async_gr_start_on_boot.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_disregard_nonunique_key.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_addmember_insert_on_nondonor.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_majority_loss_2_to_1.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_to_binlogless_slave.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_updates.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_abort_query_on_plugin_recovery.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_restore_super_read_only.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crash_donor_server_continuously.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_plugin_components_stop_timeout.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_majority_loss_restart.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_provisioning_mysqldump_backup.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crash_recovery_server.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_list_partition_tables.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_async_before_gr_secondary-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_stop_slave_channel.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_foreign_key_conflict.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_server_uuid_matches_group_name-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_no_more_donors.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_replicate_group_to_server_parallel_applier_db.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_async_after_gr_secondary-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_super_read_at_exit.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crud_sql_service.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_concurrent_events_insert_with_select.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/disabled.def
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_skip_gtid_view_change_full_shutdown.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_dependent_ddl_dml_same_server.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_logged_view_change_events.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_gtid_assignment_block_size.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_skip_gtid_view_change_event.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crash_safe_master-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_transaction_compatibility_basics.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_stop_gr_during_dml_01.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_certifier_message_same_member.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_network_partition_handling_after_restore.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_received_sets_compatibility_member_rejected.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_stop_when_unreachable.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_to_binlogless_slave.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_super_read_only.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_change_master-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_updates.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_conflicting_data_failover.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_show_gr_activity.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_verify_next_leader.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_received_sets_compatibility_member_accepted.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_random_view_id_generator-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_replicate_server_to_group.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_compound_statements.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_majority_failover_while_dml.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_multi_primary_unique_key_conflict.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_wait_for_executed_gtid_set_with_sleep.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_async_before_gr_primary.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_connection_options.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_async_gr_start_on_boot-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_range_partition_tables.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_plugin_reinstall_with_start_on_boot.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_auto_increment_increment.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_change_master_not_replicated.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_conflicting_data_failover.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_replicate_server_to_group_conflict.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_server_uuid_matches_group_name_non_bootstrap.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_reset_slave_channel.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_skip_view_change_event.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_storage_engines.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crash_while_dml_and_some_server_recovering.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_negative_certification.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_with_transaction_isolation.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_force_lower_version_member.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_verify_next_leader.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_perfschema_group_members.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_compatibility_rules_and_force_lower_version_member.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_ssl_mode_verify_identity_error-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_primary_key_conflict.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_force_peer_addresses_3_to_2.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_incorrect_group_name_join.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_auto_increment_increment-slave.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_transaction_limit.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_multi_primary_foreign_key_conflict.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_basic_crud_on_doc.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery_channel.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_server_failover_while_dml.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_invoked_features.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_reach_max_connections_during_start.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_skip_view_change_event.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_recovery.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_skip_gtid_single_gtid.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_multiple_version_members.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_start_replication_auto_with_super_read_only-master.opt
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_executed_sets_compatibility.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_readmode_on_autostart.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_single_primary_stop.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crash_while_dml_and_some_server_recovering.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_addmember_insert_on_donor.cnf
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_huge_gtid_executed.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_concurrent_uninstall_start.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/t/gr_crash_donor_server.test
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_read_write_auto_setting.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_stop_with_gtid_gaps_applier.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_lock_tables_unblock.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_capture.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_received_sets_compatibility_member_rejected.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_compatibility_rules.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_mixed_configuration.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_completion_mode.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_applier_thread_failure_detection.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_majority_loss_restart.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_donor_retry.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_force_member_expel.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_communication_configuration.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_provisioning_logical_backup.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_plugin_reinstall_with_start_on_boot.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_multi_unique_key_conflict.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_perfschema_group_members.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_concurrent_events_insert_with_select.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_invoked_features.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_serializable_isolation.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_gtid_assignment_blocks_near_gno_exhaustion.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_wait_for_executed_gtid_set_no_timeout.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_crud_basic.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_transaction_limit_option.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_command_line_recovery_ssl_validation.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_lower_case_table_names.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_restart.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_executed_sets_compatibility.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_group_members_change.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_start_group_without_boot_node.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_async_after_gr_secondary.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_multiple_groups_in_group_seeds.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_updates.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_stop_when_unreachable.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_start_stop_behaviour.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_parallel_stop_dml.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_ro.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_show_slave_status_for_channel_recovery.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_compound_statements.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_member_on_status_check.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_certifier_message_same_member.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_parallel_inserts_same_server.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_reconnection_options.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_compression_options.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_inject_join_error.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_storage_engines.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_range_partition_tables.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_single_server.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_startup_verifications_not_log_slave_updates.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_multi_primary_key_conflict.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_high_prio_trx.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_applier_initialization.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_incorrect_group_name_join.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_perfschema_parallel_applier.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_start_replication_auto.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_stop_gr_during_dml_01.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_rejoin_no_bootstrap.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_negative_certification.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_pipeline_applier_error.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_ssl_variables.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_crash_donor_server_continuously.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_certifier_garbage_collection.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_start_on_boot.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_parallel_applier_indexes.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_skip_view_change_event.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_connection_options.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_member_host_port.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_flush_logs.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_completion_mode_live_switch.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_view_change_order.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_ssl_and_ssl_mode.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_majority_loss_2.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_skip_gtid_single_gtid.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_perfschema_connect_status.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_show_slave_hosts.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_restore_super_read_only.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_xa.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_server_uuid_matches_other_server_uuid.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_crash_safe_master.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_change_master_hidden.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_uninstall_install_plugin.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_binlog_replay_to_group.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_force_lower_version_member.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_slow_member_garbage_collection.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_server_failover_while_dml.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_multiple_groups_with_same_name.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_replicate_group_to_server_parallel_applier_db.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_auto_increment_increment.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_partial_trx_in_applier_relay_log.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_no_more_donors.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_stop.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_parallel_applier_sequential_indexes.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_completion_mode_failure.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_dependent_ddl_dml_same_server.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_relay_log_name_change.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_savepoint.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_plugin_components_stop_timeout.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_start_replication_auto_write_protection.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_change_master_not_replicated.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_reset_master_before_provisioning.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_relay_log_recovery.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_blob.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_uninstall_while_disabled.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_row_implicit_commit_binlog.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_concurrent_uninstall_start.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_flow_control_options.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_double_change.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_primary_key_conflict.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_pipeline_certification_error.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_start_stop_slave_channel.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_operation_ignore_super_read_only.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_autoincrement_parallel_insert.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_disjoint_gtids_join_option_deprecation.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_replicate_group_to_group.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_double_view_update.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_async_before_gr_primary.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_slave_max_allowed_packet_dependency.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_force_error_on_before_commit_listener.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_change_master.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_concurrent_uninstall_stop.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_user_admin.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_and_leader_election_on_error.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_generated_column.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_conflicting_data_failover.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_stop_async_on_stop_gr.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_gtid_assignment_blocks_gaps_in_the_beginning.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_sql_service_failure.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_max_group_size.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_var_checks.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_ssl_options2.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_parallel_applier_indexes_commit_order.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_table_without_primary_key.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_skip_gtid_multiple_servers.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_force_peer_addresses_option_parallel.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_compatibility_rules_and_force_lower_version_member.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_stop_with_gtid_gaps.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_set_super_read_only_before_leave_group.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_with_foreign_key_cascade.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_start_onboot_fail_restore_read_mode.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_view_changes.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_slave_commands.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_force_peer_addresses_option.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_inject_pipeline_error_local_gtid.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_majority_failover_while_dml.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_network_partition_handling.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_multi_level_foreign_key.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_large_view_change_event_size.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_lower_version_member.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_startup_verifications.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_reach_max_connections_during_start.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_without_perfschema.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_no_donors.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_xplugin_global_variables.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_super_read_only.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_server_id_0.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_delayed_view_change_write_local_commit_donor_crash.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_gno_exhausted.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_and_leader_election_weight.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_delayed_view_change_write_local_commit.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_gtid_next_conflict.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_stop_gr_during_dml_02.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_repeatable_read_isolation.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_async_after_gr_primary.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_purged_donor_failover.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_key_rotation.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_savepoint_crash_on_rollback.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_crash_donor_server.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_no_user_start_failure.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_conflict_detection.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_abort_query_on_plugin_error.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_crash_server_id.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_replicate_group_to_server.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_member_expel_during_shutdown.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_crash_recovery_server.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_ssl.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_DML_error.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_logged_view_change_events.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_set_gtid_next.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_ssl_mode_verify_identity_error.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_startup_verifications_not_table_repositories.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_crud_sql_service.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_variables_mysqladmin.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_parallel_update_same_server.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_majority_loss_1.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_addmember_insert_on_nondonor.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_local_applier_error.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_network_partition_handling_after_restore.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_user_password_nonexistent.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/group_replication.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_ssl_mode.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_member_off_status_check.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_super_read_at_exit.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_start_fail_restore_read_mode.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_startup_verifications_not_gtid.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_autostart_on_install.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_prepared_statements.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_set_gtid_mode.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_skip_gtid_view_change_full_shutdown.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_foreign_key_on_unique_key.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_columns_partition_tables.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_hash_partition_tables.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_auto_increment_start_stop_parallel.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_skip_performance_schema_dml.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_addmember_during_dml.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_parallel_insert.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_and_leader_election.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_wait_for_executed_gtid_set_with_sleep.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_addmember_insert_on_donor.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_read_uncommitted_isolation.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_flush_applier_channel.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_savepoint_crash.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_force_peer_addresses_3_to_2.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_multiple_version_members.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_variables_default_values.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_set_variable_in_read_only.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_majority_loss_2_to_1.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_read_committed_isolation.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_collations_key_conflict.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_group_gtid_initialize_error.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_applier_thread_error_detection.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_poll_spin_loops.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_skip_wait_for_view_modification.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_replicate_server_to_group.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_verify_next_leader.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_start_replication_auto_with_super_read_only.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_server_uuid_matches_group_name.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_psi_keys.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_full_group_shutdown.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_transaction_limit.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_gtid_assignment_block_size.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_perfschema_group_members_number.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_server_uuid_matches_group_name_non_bootstrap.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_connect_during_delayed_start.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_provisioning_mysqldump_backup.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_show_gr_activity.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_reset_slave_channel.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_core_replication_commands.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_fails_to_detect_thread_stop.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_change_master_hidden_ps_protocol.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_random_view_id_generator.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_unique_key_conflict.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_xplugin_basic_dml.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_applier_received_set.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_channel.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_ip_whitelist_options.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_skip_gtid_view_change_event.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_disregard_nonunique_key.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_conflicting_data_failure.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_majority_loss_5_to_2_recovery.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_foreign_checks_disabled.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_reset_master.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_start_replication_auto_with_ssl_recovery.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_basic_crud_on_doc.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_filters.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_huge_gtid_executed.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_user.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_perfschema.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_set_gtid_next_rollback_on_certification.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_startup_verifications_not_binlog.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_nullable_unique_key_conflict.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_transaction_compatibility_basics.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_with_transaction_isolation.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_perfschema_group_member_stats.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_start_stop_parallel_applier_database.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_replicate_server_to_group_conflict.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_check_count_tx_remote_applier_queue.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_delayed_view_change_write_to_binary_log.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_ssl_mode_basic.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_runtime_verifications.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_skip_gtid_remote_server.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_super_read_only_version_module.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_applier_slave_commands.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_donor_failover.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_stop_procedure_hang.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_received_sets_compatibility_member_accepted.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_mysqlbinlog.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_crash_while_dml_and_some_server_recovering.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_last_conflict_free_transaction.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_recovery_completion_mode_option.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_applier_early_failure.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_to_binlogless_slave.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_parallel_update.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_show_global_and_session_variables.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_high_prio_rollback.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_binlog_checksum_failure.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_savepoint_crash_on_release.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_ddl_no_autocommit.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_group_name_validation_on_boot.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_abort_query_on_plugin_recovery.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_uninstall_while_network_blocked.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_server_failover_while_dml_on_other.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_multi_primary_unique_key_conflict.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_view_change_event_wait_break.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_inject_pipeline_error_remote_gtid.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_list_partition_tables.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_majority_loss_5_to_2.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_start_stop_recovery.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_prerequisite_variables.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_primary_key_conflict_xa.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_ssl_options.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_async_gr_start_on_boot.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_write_set_extraction_algorithm.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_single_primary_async_before_gr_secondary.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_multi_primary_foreign_key_conflict.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_readmode_on_autostart.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_server_uuid_matches_group_name_bootstrap.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_foreign_key_conflict.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_foreign_key_on_referenced_unique_key_conflict.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_huge_write_set.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_start_stop_stress.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_stable_set_on_view_change.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_unique_key_table_requirements.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/r/gr_rejoin_bootstrap.result
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/group_replication.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_configuration.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/kill_and_restart_mysqld.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_clear_bootstrap_group.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_wait_for_role_count.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/group_replication_end.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_error_out.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_mts_indexes_commit_order_validation.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_clear_configuration.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_change_master_hidden.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/have_group_replication_plugin.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_count_primaries_secondaries.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_parallel_local_and_remote_transactions.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_wait_for_number_of_members.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_find_a_primary.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_wait_for_member_state.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/have_group_replication_plugin_base.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/have_group_replication_gtid_assignment_block_size_1.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_stop_applier_sql_thread.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_single_primary_mode.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_start_applier_sql_thread.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/uninstall_group_replication_plugin.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/start_and_bootstrap_group_replication.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_set_bootstrap_group.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_single_primary_with_transaction_isolation.inc
+-- Installing: /usr/local/mysql/mysql-test/suite/group_replication/inc/gr_wait_primary_member_uuid.inc
+-- Installing: /usr/local/mysql/lib/plugin/keyring_udf.so
+-- Installing: /usr/local/mysql/include/mysqlx_error.h
+-- Installing: /usr/local/mysql/include/mysqlx_ername.h
+-- Installing: /usr/local/mysql/include/mysqlx_version.h
+-- Installing: /usr/local/mysql/lib/plugin/mysqlx.so
+-- Installing: /usr/local/mysql/bin/mysqlxtest
+</pre>
+
+== StartupItem ==
+* launchctl
+ $ sudo launchctl list | grep -i mysql
+ -	0	homebrew.mxcl.mysql@5.6
+<pre>
+zizaike-free-wifi:mysql-5.7.22 tonycai$ find . -name "*.plist"
+./support-files/MacOSX/StartupItem.Description.plist
+./support-files/MacOSX/StartupItem.Info.plist
+</pre>
+== com.oracle.oss.mysql.mysqld.plist ==
+* sudo launchctl unload -w /Library/LaunchDaemons/com.oracle.oss.mysql.mysqld.plist
+* sudo launchctl load -w /Library/LaunchDaemons/com.oracle.oss.mysql.mysqld.plist
+<pre>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>             <string>com.oracle.oss.mysql.mysqld</string>
+    <key>ProcessType</key>       <string>Interactive</string>
+    <key>Disabled</key>          <false/>
+    <key>RunAtLoad</key>         <true/>
+    <key>KeepAlive</key>         <true/>
+    <key>SessionCreate</key>     <true/>
+    <key>LaunchOnlyOnce</key>    <false/>
+    <key>UserName</key>          <string>_mysql</string>
+    <key>GroupName</key>         <string>_mysql</string>
+    <key>ExitTimeOut</key>       <integer>600</integer>
+    <key>Program</key>           <string>/usr/local/mysql/bin/mysqld</string>
+    <key>WorkingDirectory</key>  <string>/usr/local/var/mysql</string>
+    <key>ProgramArguments</key>
+        <array>
+            <string>/usr/local/mysql/bin/mysqld</string>
+            <string>--user=_mysql</string>
+        </array>
+</dict>
+</plist>
+</pre>
+* https://guide.macports.org/chunked/reference.startupitems.html
+* file:///Users/tonycai/Downloads/mysql-connector/mysql-5.7.22/support-files/MacOSX/ReadMe.html
+
+== LaunchDaemons ==
+* https://www.jianshu.com/p/49dabd8ec9bb
+* LaunchDaemons
+plist文件放置处：
+<pre>
+~/Library/LaunchAgents 由用户自己定义的任务项  [有效]
+/Library/LaunchAgents 由管理员为用户定义的任务项 
+/Library/LaunchDaemons 由管理员定义的守护进程任务项 
+/System/Library/LaunchAgents 由Mac OS X为用户定义的任务项 
+/System/Library/LaunchDaemons 由Mac OS X定义的守护进程任务项
+</pre>
+* sudo /usr/local/mysql/support-files/mysql.server restart
+
+== References ==
+* https://dev.mysql.com/doc/connector-cpp/en/connector-cpp-installation-source-unix.html
+* download : mysql-connector-c++-1.1.11-macos10.13-x86-64bit.tar.gz
