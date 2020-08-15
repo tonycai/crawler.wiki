@@ -1,11 +1,13 @@
-勤奋，十六篇技术文章中的一篇
-Diligent, one of the collections.
+Title: 勤奋，十六篇技术文章中的一篇（Diligent, one of the collections.）
+
 
 Author: TonyCai， as CTO of the DoNew
 
 Compose Date: 2020-08-15
 
 General Title: 16 Essential Dimensions of IT Self-Elevation
+
+
 
 **天之道损有余而补不足。** 大家要相信现在每一天的努力工作终将会在某个时间点某个位置上得到回报，其实我想要谈的是关于个人能力成长方向。熟练掌握IT技能的工程师、产品经理和视觉设计师，就像作家、画家、音乐家和职业运动员一样，尽管行业领域各不相同，但是对人的勤奋度基本要求是一样的。
 
